@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CampusBot - Admin</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/chatbot.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* ===== Admin Dashboard Greeting and Boxes ===== */
+
+
+.admin-home-boxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: center;
+  margin-bottom: 40px;
+}
+
+.admin-home-boxes .card {
+  background: transparent;
+  border: 2px solid white;
+  color: white;
+  padding: 20px;
+  border-radius: 12px;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.admin-home-boxes .card:hover {
+  background-color: var(--primary-light);
+  transform: translateY(-5px);
+  color: white;
+  border-color: var(--primary-light);
+}
+
+.admin-home-boxes .card h3 {
+  font-size: 1.2rem;
+  margin-bottom: 10px;
+}
+
+.admin-home-boxes .card p {
+  font-size: 2.2rem;
+  font-weight: bold;
+  margin: 0;
+}
+
+
+
+  </style>
+</head>
+<body>
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-title">CampusBot</div>
+    <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+  </div>
+
+  <!-- Page Layout -->
+  <div class="container">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="profile">
+        <div class="avatar"><i class="fas fa-user-circle"></i></div>
+        <div class="username">{{ admin_name }}</div>
+      </div>
+      <hr class="divider">
+      <div class="nav-tabs">
+        <div class="nav-tab active" data-tab="home"><i class="fas fa-home"></i> Home</div>
+        <div class="nav-tab" data-tab="requests"><i class="fas fa-comments"></i> Student Requests</div>
+        <div class="nav-tab" data-tab="chats"><i class="fas fa-comments"></i> Student Bot Chats</div>
+        <div class="nav-tab" data-tab="account"><i class="fas fa-user"></i> Account</div>
+      </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+
+    <!-- Home Tab -->
+<div class="tab-content" id="home" style="display: block;">
+  <h2 class="admin-greeting" style="text-align: center; margin-top: 0; margin-bottom: 5%;">
+     Welcome to CampusBot Admin Interface, {{ admin_name }}
+  </h2>
+
+  <div class="admin-home-boxes">
+    <div class="card">
+      <h3>Total Interactions with Students</h3>
+      <p>{{ total_admin_chats }}</p>
+    </div>
+
+    <div class="card">
+      <h3>Today's Requests from Students</h3>
+      <p>{{ today_students|length }}</p>
+    </div>
+  </div>
+
+  <section class="recent-activity">
+    <h2 style=" color:white; font-size: 1.5rem; text-align:left;"> Chat Request Student's Details</h2>
+    <ul class="student-list" style="text-align:left;">
+      {% for student in today_students %}
+        <li >
+           <a href="#" class="email-link" onclick="openStudentChat({{ student.id }})">
+            {{ student.name }}
+          </a>
+        </li>
+      {% else %}
+        <li><span style="padding: 14px 20px; display: block; color: #888;">No students have chatted today.</span></li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+
+
+      <!-- Student Requests Tab -->
+      <div class="tab-content" id="requests" style="display: none;">
+        <iframe id="requestsFrame" src="{{ url_for('totalcharts') }}" style="width: 100%; height: 100%; border: none;"></iframe>
+      </div>
+
+      <!-- Student Chats Tab -->
+      <div class="tab-content" id="chats" style="display: none;">
+        <iframe src="{{ url_for('chat_history_students') }}" style="width: 100%; height: 100%; border: none;"></iframe>
+      </div>
+
+      <!-- Account Tab -->
+      <div class="tab-content" id="account" style="display: none;">
+        <h2>Admin Account Info</h2>
+        <ul>
+          <li><strong>Name:</strong> {{ admin_name }}</li>
+          <li><strong>Email:</strong> {{ admin_email }}</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Sidebar Tab Switching -->
+  <script>
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+        const showTab = document.getElementById(tab.dataset.tab);
+        if (showTab) showTab.style.display = 'block';
+
+        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+      });
+    });
+  
+  function openStudentChat(studentId) {
+    // Switch to the 'requests' tab
+    document.querySelectorAll('.tab-content').forEach(tab => tab.style.display = 'none');
+    document.getElementById('requests').style.display = 'block';
+
+    document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+    document.querySelector('[data-tab="requests"]').classList.add('active');
+
+    // Load specific chat interface inside iframe
+    const frame = document.getElementById('requestsFrame');
+    frame.src = `/admin_chat/${studentId}?source=dashboard`;
+  }
+
+  </script>
+
+</body>
+</html>
